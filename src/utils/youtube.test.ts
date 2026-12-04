@@ -10,8 +10,11 @@ describe("YouTube API", () => {
     server.use(http.get("https://www.googleapis.com/youtube/*", passthrough))
 
     const videoId = await getLatestYouTubeVideo()
+
     expect(videoId).not.toBe(YOUTUBE_VIDEO_ID_DEFAULT)
+
     expectTypeOf(videoId).toBeString()
+
     expect(videoId).toHaveLength(YOUTUBE_VIDEO_ID_DEFAULT.length)
   })
 })
