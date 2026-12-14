@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge"
 interface Props {
   className?: string
   "data-as"?: "p" | "div" | "span"
-  "x-data"?: string
+  "data-see-more"?: boolean
 }
 
 const { "data-as": Element = "p", className, ...rest } = Astro.props as Props

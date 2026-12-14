@@ -11,6 +11,14 @@ const year = new Date().getFullYear()
   </div>
 </footer>
 
-<script is:inline>
-  document.querySelector("#footer-year").textContent = new Date().getFullYear()
+<script>
+  const setFooterYear = (): void => {
+    const year = document.querySelector("#footer-year")
+    if (year) {
+      year.textContent = new Date().getFullYear().toString()
+    }
+  }
+
+  setFooterYear()
+  document.addEventListener("astro:page-load", setFooterYear)
 </script>

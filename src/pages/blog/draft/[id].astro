@@ -1,15 +1,18 @@
 ---
 import BlogPostLayout from "@components/BlogPostLayout.astro"
 import { postsIncludingDrafts } from "@data/common"
+import { env } from "env"
 
 const { post } = Astro.props
 
 // oxlint-disable-next-line typescript/explicit-module-boundary-types, typescript/explicit-function-return-type
 export const getStaticPaths = () =>
-  postsIncludingDrafts.map((post) => ({
-    params: { id: post.id },
-    props: { post },
-  }))
+  postsIncludingDrafts
+    .filter((post) => post.data.draft === true && env.ENV !== "production")
+    .map((post) => ({
+      params: { id: post.id },
+      props: { post },
+    }))
 ---
 
 <BlogPostLayout post={post} />
