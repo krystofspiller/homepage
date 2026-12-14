@@ -1,10 +1,22 @@
 name: PR
+
 on:
   pull_request:
     branches:
       - main
+
+permissions: {}
+cache-mode: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
-    uses: ./.github/workflows/reusable-checks.yml
+    name: checks
+    permissions:
+      contents: read # Required by reusable checks workflow to checkout repository
+    uses: $/.github/workflows/reusable-checks.yml
     secrets:
       youtube_api_key: ${{ secrets.YOUTUBE_API_KEY }}

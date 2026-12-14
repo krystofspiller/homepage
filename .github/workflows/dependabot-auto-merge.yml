@@ -7,23 +7,37 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
+  # Metadata-only workflow gated on dependabot[bot]; never checks out or runs PR code.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
     types:
       - opened
       - reopened
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+cache-mode: none
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
+    name: Auto-merge Dependabot PR
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write # Required by GitHub to enable auto-merge on PRs
+      pull-requests: write # Required to label, comment on, and enable auto-merge on PRs
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Fetch Dependabot metadata
         id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -54,7 +68,9 @@ jobs:
 
           {
             echo "eligible=$eligible"
-            echo "reason=$reason"
+            echo "reason<<EOF"
+            echo "$reason"
+            echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Enable auto-merge
@@ -64,6 +80,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
+          set -euo pipefail
           gh pr edit "$PR_URL" --add-label "dependencies" --add-label "automerge"
           gh pr merge --auto --squash "$PR_URL"
           echo "Enabled auto-merge (squash) for $PR_URL"
@@ -76,6 +93,7 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           REASON: ${{ steps.policy.outputs.reason }}
         run: |
+          set -euo pipefail
           gh pr edit "$PR_URL" --add-label "dependencies" --add-label "needs-manual-review"
           gh pr comment "$PR_URL" --body "$(cat <<EOF
           ### Dependabot auto-merge skipped

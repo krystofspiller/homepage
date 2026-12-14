@@ -1,42 +1,88 @@
 name: Check links
+
 on:
   schedule:
     - cron: "0 4 * * SAT"
   workflow_dispatch:
+
+permissions: {}
+cache-mode: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   check-links:
+    name: Check links
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read # Required to checkout repository
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - name: Check links
         run: pnpm scripts:check-links ci
+
   notify-on-failure:
+    name: Notify on failure
     needs: check-links
     if: failure()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    cache-mode: none
+    permissions: {}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       - name: Send push notification
+        env:
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          curl -s \
-            --form-string "token=${{ secrets.PUSHOVER_TOKEN }}" \
-            --form-string "user=${{ secrets.PUSHOVER_USER }}" \
+          set -euo pipefail
+          curl -fsS \
+            --form-string "token=${PUSHOVER_TOKEN}" \
+            --form-string "user=${PUSHOVER_USER}" \
             --form-string "title=Homepage" \
             --form-string "message=❌ Check links failed" \
-            --form-string "url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --form-string "url=${RUN_URL}" \
             https://api.pushover.net/1/messages.json
+
   notify-on-success:
+    name: Notify on success
     needs: check-links
     if: success()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    cache-mode: none
+    permissions: {}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       - name: Send push notification
+        env:
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          curl -s \
-            --form-string "token=${{ secrets.PUSHOVER_TOKEN }}" \
-            --form-string "user=${{ secrets.PUSHOVER_USER }}" \
+          set -euo pipefail
+          curl -fsS \
+            --form-string "token=${PUSHOVER_TOKEN}" \
+            --form-string "user=${PUSHOVER_USER}" \
             --form-string "title=Homepage" \
             --form-string "message=✅ Check links successful" \
-            --form-string "url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --form-string "url=${RUN_URL}" \
             https://api.pushover.net/1/messages.json
