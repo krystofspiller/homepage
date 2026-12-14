@@ -20,11 +20,9 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/mdx": "^8.1.6",
     "@floating-ui/dom": "^1.8.0",
     "@tailwindcss/vite": "^4.3.5",
-    "alpinejs": "^3.17.6",
     "astro": "^7.4.14",
     "butteruptoasts": "^2.0.1",
     "canvas-confetti": "^1.9.4",
@@ -38,7 +36,6 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@t3-oss/env-core": "^0.13.11",
-    "@types/alpinejs": "^3.17.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "26.6.11",

@@ -836,7 +836,7 @@ import { YEARS_OF_EXPERIENCE } from "@utils/constants"
   </SideNavigable>
 </BaseLayout>
 
-<script is:inline>
+<script>
   // oxlint-disable-next-line explicit-function-return-type
   const isElementInViewport = (element) => {
     const rect = element.getBoundingClientRect()
@@ -890,6 +890,7 @@ import { YEARS_OF_EXPERIENCE } from "@utils/constants"
     attachEvent("onscroll", handler)
     attachEvent("onresize", handler)
   }
+  handler()
 </script>
 
 <script>
@@ -943,6 +944,32 @@ import { YEARS_OF_EXPERIENCE } from "@utils/constants"
   const init = async (): Promise<void> => {
     if (globalThis.location.pathname !== "/") {
       return
+    }
+
+    const catEars = document.querySelector("#cat-ears")
+    if (catEars instanceof HTMLElement && !catEars.dataset.catEarsBound) {
+      catEars.dataset.catEarsBound = "true"
+      catEars.addEventListener("click", () => {
+        easterEggCounter.set([
+          ...new Set(easterEggCounter.get()).add(EasterEggs.enum.OIIA),
+        ])
+
+        const catOverlay = document.querySelector("#cat-overlay")
+        if (!catOverlay) {
+          return
+        }
+        const audio = catOverlay.querySelector("audio")
+        if (audio instanceof HTMLAudioElement) {
+          audio.play()
+        }
+        catOverlay.classList.add("flex")
+        catOverlay.classList.remove("hidden")
+        const CAT_OVERLAY_DURATION = 2500
+        globalThis.setTimeout(() => {
+          catOverlay.classList.add("hidden")
+          catOverlay.classList.remove("flex")
+        }, CAT_OVERLAY_DURATION)
+      })
     }
 
     const trampolineTl = gsap
@@ -1193,14 +1220,6 @@ import { YEARS_OF_EXPERIENCE } from "@utils/constants"
     }
 
     animateBackground()
-
-    const catEars = document.querySelector("#cat-ears")
-
-    catEars?.addEventListener("click", () => {
-      easterEggCounter.set([
-        ...new Set(easterEggCounter.get()).add(EasterEggs.enum.OIIA),
-      ])
-    })
 
     const northAmerica = document.querySelector("#north-america")
     let mapleSyrupHideTimeout: NodeJS.Timeout | null = null

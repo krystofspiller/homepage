@@ -156,26 +156,3 @@ const youTubeVideoId = await getLatestYouTubeVideo()
     </audio>
   </div>
 </section>
-
-<script is:inline>
-  const catEars = document.querySelector("#cat-ears")
-
-  catEars?.addEventListener("click", () => {
-    const catOverlay = document.querySelector("#cat-overlay")
-    if (!catOverlay) {
-      return
-    }
-
-    const [, catOverlayAudio] = catOverlay.children
-    catOverlayAudio.play()
-
-    catOverlay.classList.add("flex")
-    catOverlay.classList.remove("hidden")
-
-    const CAT_OVERLAY_DURATION = 2500
-    globalThis.setTimeout(() => {
-      catOverlay.classList.add("hidden")
-      catOverlay.classList.remove("flex")
-    }, CAT_OVERLAY_DURATION)
-  })
-</script>
