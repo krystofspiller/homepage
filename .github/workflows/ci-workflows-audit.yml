@@ -51,41 +51,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download zizmor
-        env:
-          ZIZMOR_VERSION: "1.33.1"
-        run: |
-          set -euo pipefail
-          arch="$(uname -m)"
-          case "$arch" in
-            x86_64) triple="x86_64-unknown-linux-gnu" ;;
-            aarch64|arm64) triple="aarch64-unknown-linux-gnu" ;;
-            *) echo "::error::Unsupported arch for zizmor: $arch"; exit 1 ;;
-          esac
-          curl -fsSL \
-            -o /tmp/zizmor.tar.gz \
-            "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-${triple}.tar.gz"
-
-      - name: Verify and extract zizmor
-        run: |
-          set -euo pipefail
-          arch="$(uname -m)"
-          case "$arch" in
-            x86_64) expected_sha="3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43" ;;
-            aarch64|arm64) expected_sha="aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35" ;;
-            *) echo "::error::Unsupported arch for zizmor: $arch"; exit 1 ;;
-          esac
-          echo "${expected_sha}  /tmp/zizmor.tar.gz" | sha256sum -c -
-          mkdir -p /tmp/tools
-          tar xzf /tmp/zizmor.tar.gz -C /tmp/tools zizmor
-          rm /tmp/zizmor.tar.gz
-
       - name: Run zizmor
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          /tmp/tools/zizmor --persona=pedantic .github/
+        uses: zizmorcore/zizmor-action@v0.9.2
+        with:
+          inputs: .github/
+          persona: pedantic
+          advanced-security: false
 
       - name: Download actionlint
         env:
