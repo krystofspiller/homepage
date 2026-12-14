@@ -29,6 +29,7 @@ const versions = includeVersions ? await getBlogPostVersions(postId) : []
         <select
           aria-label="Article version"
           id="version-select"
+          data-post-id={postId}
           class="rounded-lg bg-neutral-800 p-1 text-sm text-zinc-400 transition-colors outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
         >
           {versions.map((version, index) => <option
@@ -50,15 +51,25 @@ const versions = includeVersions ? await getBlogPostVersions(postId) : []
   </SideNavigable>
 </BaseLayout>
 
-<script define:vars={{ postId }}>
-  const versionSelect = document.querySelector("#version-select")
-
-  if (versionSelect) {
+<script>
+  const bindVersionSelect = (): void => {
+    const versionSelect = document.querySelector("#version-select")
+    if (
+      !(versionSelect instanceof HTMLSelectElement) ||
+      versionSelect.dataset.versionBound
+    ) {
+      return
+    }
+    versionSelect.dataset.versionBound = "true"
+    const { postId } = versionSelect.dataset
     versionSelect.addEventListener("change", (event) => {
-      const selectedSha = event.target.value
-
-      // Redirect to the new version
-      globalThis.location.href = `/blog/${postId}-${selectedSha}`
+      if (!(event.target instanceof HTMLSelectElement) || !postId) {
+        return
+      }
+      globalThis.location.href = `/blog/${postId}-${event.target.value}`
     })
   }
+
+  bindVersionSelect()
+  document.addEventListener("astro:page-load", bindVersionSelect)
 </script>

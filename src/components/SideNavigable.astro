@@ -72,70 +72,89 @@ getHeadings(document, toc)
   <slot />
 </div>
 
+<script
+  type="application/json"
+  data-toc-source
+  set:html={JSON.stringify(toc)}
+/>
 <script>
   import { usesSideNavigable } from "@utils/store"
 
-  const mobileTocSelect = document.querySelector("#mobile-toc-select")
-  usesSideNavigable.set(Boolean(mobileTocSelect))
-</script>
+  // oxlint-disable-next-line no-empty-function -- replaced on each page load
+  let updateActiveNavItem: () => void = () => {}
 
-<script is:inline data-astro-rerun define:vars={{ toc }}>
-  const mobileSelect = document.querySelector("#mobile-toc-select")
-  mobileSelect?.addEventListener("change", (e) => {
-    const selectedId = e.target.value
-    if (!selectedId) {
-      return
+  const bindTableOfContents = (): void => {
+    const mobileSelect = document.querySelector("#mobile-toc-select")
+    usesSideNavigable.set(Boolean(mobileSelect))
+    const tocNode = document.querySelector("script[data-toc-source]")
+    const toc =
+      tocNode instanceof HTMLElement
+        ? (JSON.parse(tocNode.textContent || "[]") as {
+            id: string
+          }[])
+        : []
+
+    if (
+      mobileSelect instanceof HTMLSelectElement &&
+      !mobileSelect.dataset.tocBound
+    ) {
+      mobileSelect.dataset.tocBound = "true"
+      mobileSelect.addEventListener("change", () => {
+        const selectedId = mobileSelect.value
+        if (!selectedId) {
+          return
+        }
+        document.querySelector(`#${selectedId}`)?.scrollIntoView({
+          behavior: "smooth",
+        })
+      })
     }
 
-    const element = document.querySelector(`#${selectedId}`)
-    element?.scrollIntoView({ behavior: "smooth" })
-  })
+    const tocElements = toc.flatMap((row) => {
+      const element = document.querySelector(`#${row.id}`)
+      return element ? [{ element, id: row.id }] : []
+    })
 
-  // Register scroll events for all toc elements
-  const tocElements = []
-  for (const row of toc) {
-    const element = document.querySelector(`#${row.id}`)
-    if (element) {
-      tocElements.push({ element, id: row.id })
-    }
-  }
+    updateActiveNavItem = (): void => {
+      if (toc.length === 0) {
+        return
+      }
 
-  // Function to update active navigation item based on scroll position
-  // oxlint-disable-next-line explicit-function-return-type
-  const updateActiveNavItem = () => {
-    if (toc.length === 0) {
-      return
-    }
+      const scrollMarginOffset = 64
+      const scrollPosition = window.scrollY + scrollMarginOffset
+      let activeId = toc[0]?.id
+      for (const { element, id } of tocElements) {
+        if (
+          element.getBoundingClientRect().top + window.scrollY <=
+          scrollPosition
+        ) {
+          activeId = id
+        }
+      }
 
-    const scrollMarginOffset = 64
-    const scrollPosition = window.scrollY + scrollMarginOffset
+      for (const item of document.querySelectorAll("[data-id]")) {
+        if (!(item instanceof HTMLElement)) {
+          continue
+        }
+        const isActive = item.dataset.id === activeId
+        item.classList.toggle("text-white", isActive)
+        item.classList.toggle("text-zinc-400", !isActive)
+      }
 
-    let activeId = toc[0].id
-    for (const { element, id } of tocElements) {
-      const rectTop = element.getBoundingClientRect().top
-
-      if (rectTop + window.scrollY <= scrollPosition) {
-        activeId = id
+      if (activeId && mobileSelect instanceof HTMLSelectElement) {
+        mobileSelect.value = activeId
       }
     }
 
-    // Update navigation items
-    const navItems = document.querySelectorAll("[data-id]")
-    for (const item of navItems) {
-      const isActive = item.dataset.id === activeId
-      item.classList.toggle("text-white", isActive)
-      item.classList.toggle("text-zinc-400", !isActive)
+    if (!document.documentElement.dataset.tocScrollBound) {
+      document.documentElement.dataset.tocScrollBound = "true"
+      window.addEventListener("scroll", () => {
+        updateActiveNavItem()
+      })
     }
-
-    // Update mobile select
-    if (activeId && mobileSelect) {
-      mobileSelect.value = activeId
-    }
+    updateActiveNavItem()
   }
 
-  // Add scroll event listener
-  window.addEventListener("scroll", updateActiveNavItem)
-
-  // Initial call to set the correct active item on page load
-  updateActiveNavItem()
+  bindTableOfContents()
+  document.addEventListener("astro:page-load", bindTableOfContents)
 </script>
