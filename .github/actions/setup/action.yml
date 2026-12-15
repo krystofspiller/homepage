@@ -8,10 +8,21 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Read pinned pnpm version
+      id: tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        pnpm_version=$(jq -er '.pnpm' .github/ci-tools.json)
+        if ! [[ "$pnpm_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::Invalid pnpm version in .github/ci-tools.json: $pnpm_version"
+          exit 1
+        fi
+        echo "pnpm=${pnpm_version}" >> "$GITHUB_OUTPUT"
     - name: Setup pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
-        version: "12.28.0"
+        version: ${{ steps.tools.outputs.pnpm }}
     - name: Setup Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
