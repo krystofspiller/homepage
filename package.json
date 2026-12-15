@@ -1,17 +1,14 @@
 {
   "name": "homepage",
   "type": "module",
-  "engines": {
-    "node": ">=26 <27"
-  },
   "scripts": {
     "dev": "astro dev",
     "build": "tsx src/scripts/generate-blog-versions.ts && astro build",
     "test": "vitest",
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
-    "format": "prettier --write .",
-    "format:ci": "prettier --check .",
+    "format": "oxfmt",
+    "format:ci": "oxfmt --check",
     "lint": "oxlint --type-aware --fix",
     "lint:ci": "oxlint --type-aware",
     "scripts:check-links": "tsx src/scripts/check-links.ts",
@@ -44,12 +41,13 @@
     "knip": "^6.53.0",
     "linkedom": "^0.18.15",
     "msw": "^3.0.10",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.15",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=26 <27"
   }
 }

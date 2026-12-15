@@ -7,17 +7,11 @@ const { delay = 0, text } = Astro.props
 ---
 
 <div
-  class="animate-amazing-move hover-animation-pause absolute h-48 w-48"
+  class="hover-animation-pause absolute h-48 w-48 animate-amazing-move"
   style={`animation-delay: ${delay}s;`}
 >
   <div class="absolute">
-    <Image
-      class="relative w-full max-w-none"
-      width={192}
-      height={192}
-      src={maria}
-      alt=""
-    />
+    <Image class="relative w-full max-w-none" width={192} height={192} src={maria} alt="" />
   </div>
   <div class="h-48 w-48">
     <Star text={text} delay={delay} />

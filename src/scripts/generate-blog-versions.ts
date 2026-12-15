@@ -1,6 +1,8 @@
 // oxlint-disable no-await-in-loop
-import { getBlogPostVersionContent, getBlogPostVersions } from "@utils/github"
+
 import { mkdir, readdir, writeFile } from "node:fs/promises"
+
+import { getBlogPostVersionContent, getBlogPostVersions } from "@utils/github"
 
 const generateBlogVersions = async (): Promise<void> => {
   const fileNames = await readdir("./src/data/blog")
@@ -18,10 +20,7 @@ const generateBlogVersions = async (): Promise<void> => {
 
     await Promise.all(
       versions.map(async (version) => {
-        const content = await getBlogPostVersionContent(
-          fileNameWithoutExtension,
-          version.sha,
-        )
+        const content = await getBlogPostVersionContent(fileNameWithoutExtension, version.sha)
         if (content !== null) {
           await writeFile(
             `./src/data/blog-versions/${fileNameWithoutExtension}-${version.sha}.mdx`,

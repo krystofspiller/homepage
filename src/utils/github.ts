@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto"
-import { env } from "env"
 import { promises as fs } from "node:fs"
 import path from "node:path"
+
 import { z } from "zod"
+
+import { env } from "env"
+
 import { DEFAULT_CACHE_TTL } from "./constants"
 
 // Cache interface for GitHub API responses
@@ -42,11 +45,7 @@ class GitHubCache {
     return path.join(this.cacheDir, `${hash}.json`)
   }
 
-  public async set(
-    key: string,
-    data: unknown,
-    ttl: number = DEFAULT_CACHE_TTL,
-  ): Promise<void> {
+  public async set(key: string, data: unknown, ttl: number = DEFAULT_CACHE_TTL): Promise<void> {
     try {
       await this.ensureCacheDir()
       const entry: CacheEntry = {
@@ -128,9 +127,7 @@ const headers = {
 /**
  * Fetches commit history for a specific file in the repository
  */
-const getFileCommitHistory = async (
-  filePath: string,
-): Promise<GitHubCommit[]> => {
+const getFileCommitHistory = async (filePath: string): Promise<GitHubCommit[]> => {
   const cacheKey = `fileCommitHistory:${filePath}`
   const cachedData = await githubCache.get(cacheKey, githubCommitResponse)
   if (cachedData) {
@@ -163,10 +160,7 @@ const getFileCommitHistory = async (
 /**
  * Fetches the content of a file at a specific commit
  */
-const getFileContentAtCommit = async (
-  filePath: string,
-  sha: string,
-): Promise<string | null> => {
+const getFileContentAtCommit = async (filePath: string, sha: string): Promise<string | null> => {
   const cacheKey = `fileContentAtCommit:${filePath}`
   const cachedData = await githubCache.get(cacheKey, z.string().nullable())
   if (cachedData !== null) {
@@ -181,9 +175,7 @@ const getFileContentAtCommit = async (
   )
 
   if (!response.ok) {
-    throw new Error(
-      `GitHub API error: ${response.status} ${response.statusText}`,
-    )
+    throw new Error(`GitHub API error: ${response.status} ${response.statusText}`)
   }
 
   const data = githubFileContent.safeParse(await response.json())
@@ -191,10 +183,7 @@ const getFileContentAtCommit = async (
     return null
   }
 
-  const res =
-    data.data.encoding === "base64"
-      ? atob(data.data.content)
-      : data.data.content
+  const res = data.data.encoding === "base64" ? atob(data.data.content) : data.data.content
   await githubCache.set(cacheKey, res)
   return res
 }
@@ -202,9 +191,7 @@ const getFileContentAtCommit = async (
 /**
  * Gets blog post versions from GitHub commit history
  */
-const getBlogPostVersions = async (
-  fileName: string,
-): Promise<BlogVersion[]> => {
+const getBlogPostVersions = async (fileName: string): Promise<BlogVersion[]> => {
   const filePath = `src/data/blog/${fileName}.mdx`
   const commits = await getFileCommitHistory(filePath)
 
@@ -217,10 +204,7 @@ const getBlogPostVersions = async (
 /**
  * Gets the content of a specific version of a blog post
  */
-const getBlogPostVersionContent = async (
-  fileName: string,
-  sha: string,
-): Promise<string | null> => {
+const getBlogPostVersionContent = async (fileName: string, sha: string): Promise<string | null> => {
   const filePath = `src/data/blog/${fileName}.mdx`
   try {
     return await getFileContentAtCommit(filePath, sha)

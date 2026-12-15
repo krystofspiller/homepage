@@ -1,7 +1,8 @@
 import { createEnv } from "@t3-oss/env-core"
-import { YOUTUBE_API_KEY_LENGTH } from "./src/utils/constants"
 import { config } from "dotenv"
 import { z } from "zod"
+
+import { YOUTUBE_API_KEY_LENGTH } from "./src/utils/constants"
 
 const isTest = ["test", "ci"].includes(process.env.ENV ?? "")
 const isDev = process.env.ENV === "development"
@@ -23,12 +24,10 @@ const GITHUB_INSTALLATION_TOKEN_LEGACY = /^ghs_[0-9a-zA-Z]{36}$/
  * Long-form installation token (Actions GITHUB_TOKEN rollout ~2026).
  * @see https://github.blog/changelog/2026-04-24-notice-about-upcoming-new-format-for-github-app-installation-tokens/
  */
-const GITHUB_INSTALLATION_TOKEN_LONG =
-  /^ghs_[0-9A-Za-z_-]{10,}(?:\.[0-9A-Za-z_-]{10,}){2,}$/
+const GITHUB_INSTALLATION_TOKEN_LONG = /^ghs_[0-9A-Za-z_-]{10,}(?:\.[0-9A-Za-z_-]{10,}){2,}$/
 
 const isGithubInstallationToken = (token: string): boolean =>
-  GITHUB_INSTALLATION_TOKEN_LEGACY.test(token) ||
-  GITHUB_INSTALLATION_TOKEN_LONG.test(token)
+  GITHUB_INSTALLATION_TOKEN_LEGACY.test(token) || GITHUB_INSTALLATION_TOKEN_LONG.test(token)
 
 const isGithubProductionToken = (token: string): boolean =>
   isGithubInstallationToken(token) || GITHUB_PAT.test(token)

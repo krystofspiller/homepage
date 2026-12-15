@@ -1,7 +1,8 @@
 // @ts-check
-import { defineConfig } from "astro/config"
+
 import mdx from "@astrojs/mdx"
 import tailwindcss from "@tailwindcss/vite"
+import { defineConfig } from "astro/config"
 
 // Import and validate environment variables
 import "./env"
@@ -25,11 +26,7 @@ export default defineConfig({
         "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://player.vimeo.com https://vimeo.com",
       ],
       styleDirective: {
-        resources: [
-          "'self'",
-          "https://fonts.googleapis.com",
-          "'unsafe-inline'",
-        ],
+        resources: ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"],
       },
     },
   },

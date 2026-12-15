@@ -1,3 +1,8 @@
+# TODO: Remove once oxfmt@0.83.0 clears the 7-day minimumReleaseAge window (after 2026-12-21)
+minimumReleaseAgeExclude:
+  - oxfmt@0.83.0
+  - "@oxfmt/*"
+
 allowBuilds:
   esbuild: true
   msw: true

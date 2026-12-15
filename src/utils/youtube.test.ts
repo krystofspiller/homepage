@@ -1,7 +1,9 @@
+import { http, passthrough } from "msw"
+
+import { server } from "@mocks/node"
+
 import { YOUTUBE_VIDEO_ID_DEFAULT } from "./constants"
 import { getLatestYouTubeVideo } from "./youtube"
-import { server } from "@mocks/node"
-import { http, passthrough } from "msw"
 
 describe("YouTube API", () => {
   it("should fetch latest YouTube video", async () => {
