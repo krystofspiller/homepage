@@ -12,6 +12,8 @@ updates:
       day: "friday"
       time: "17:00"
       timezone: "Europe/Copenhagen"
+    cooldown:
+      default-days: 7
     # Groups are matched in order; first match wins.
     # Production majors stay ungrouped so each can be reviewed on its own.
     # Development updates (including majors) are grouped together.
@@ -52,6 +54,8 @@ updates:
       day: "friday"
       time: "17:00"
       timezone: "Europe/Copenhagen"
+    cooldown:
+      default-days: 7
     groups:
       github-actions-minor-and-patch:
         patterns:

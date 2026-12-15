@@ -1,5 +1,11 @@
-# TODO: Remove once oxfmt@0.83.0 clears the 7-day minimumReleaseAge window (after 2026-12-21)
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+
+# TODO: Remove once these packages clear the 7-day minimumReleaseAge window:
+# - @types/node@26.6.12 (after 2026-12-17)
+# - oxfmt@0.83.0 / @oxfmt/* (after 2026-12-21)
 minimumReleaseAgeExclude:
+  - "@types/node@26.6.12"
   - oxfmt@0.83.0
   - "@oxfmt/*"
 

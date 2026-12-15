@@ -28,5 +28,5 @@
       }
     }
   ],
-  "ignorePatterns": ["pnpm-lock.yaml"]
+  "ignorePatterns": ["pnpm-lock.yaml", ".github/workflows/actions.lock"]
 }
