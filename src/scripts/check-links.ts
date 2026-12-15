@@ -1,9 +1,9 @@
 // oxlint-disable no-await-in-loop
 // oxlint-disable no-console
 
-import path from "node:path"
-import { readFile, readdir } from "node:fs/promises"
 import { exec } from "node:child_process"
+import { readFile, readdir } from "node:fs/promises"
+import path from "node:path"
 
 const CURL_IMAGE = "lwthiker/curl-impersonate:0.6-chrome"
 const CURL_SSL_VERIFY_FAILED = 60
@@ -93,9 +93,7 @@ const checkLink = async (
 
   if (
     result.exitCode !== 0 &&
-    (result.httpCode === undefined ||
-      result.httpCode === "" ||
-      result.httpCode === "000")
+    (result.httpCode === undefined || result.httpCode === "" || result.httpCode === "000")
   ) {
     return {
       httpCode: String(result.exitCode),
@@ -150,13 +148,7 @@ const getGitignorePatterns = async (projectRoot: string): Promise<string[]> => {
     ].filter((pattern, index, arr) => arr.indexOf(pattern) === index)
   } catch {
     console.warn("Could not read .gitignore file, using default patterns")
-    return [
-      ...additionalPatterns,
-      ".wrangler",
-      "node_modules",
-      "dist",
-      ".astro",
-    ]
+    return [...additionalPatterns, ".wrangler", "node_modules", "dist", ".astro"]
   }
 }
 
@@ -225,11 +217,7 @@ const readAllFiles = async (
         })
 
         // Recursively read subdirectories
-        const subFiles = await readAllFiles(
-          fullPath,
-          gitignorePatterns,
-          baseDir,
-        )
+        const subFiles = await readAllFiles(fullPath, gitignorePatterns, baseDir)
         files.push(...subFiles)
       } else {
         try {
@@ -257,15 +245,9 @@ const main = async (): Promise<void> => {
   const projectRoot = process.cwd()
 
   const gitignorePatterns = await getGitignorePatterns(projectRoot)
-  console.log(
-    `Searching files (ignoring the following patterns: ${gitignorePatterns.join(", ")})`,
-  )
+  console.log(`Searching files (ignoring the following patterns: ${gitignorePatterns.join(", ")})`)
 
-  const allFiles = await readAllFiles(
-    projectRoot,
-    gitignorePatterns,
-    projectRoot,
-  )
+  const allFiles = await readAllFiles(projectRoot, gitignorePatterns, projectRoot)
 
   console.log(`Found ${allFiles.length} files and directories:`)
 
@@ -314,14 +296,8 @@ const main = async (): Promise<void> => {
     ["302", "https://unpkg.com/knip@6/schema.json"],
     ...(isCi
       ? ([
-          [
-            "999",
-            "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap",
-          ],
-          [
-            "999",
-            "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap",
-          ],
+          ["999", "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"],
+          ["999", "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap"],
           [
             "999",
             "https://open.spotify.com/embed/playlist/1i1czz9lUslWTzFr5cHomk?utm_source=generator&theme=0",
@@ -346,10 +322,7 @@ const main = async (): Promise<void> => {
   if (
     expectedFails.length >= fails.length &&
     fails.every((fail) =>
-      expectedFails.some(
-        (expected) =>
-          expected[0] === fail.httpCode && expected[1] === fail.link,
-      ),
+      expectedFails.some((expected) => expected[0] === fail.httpCode && expected[1] === fail.link),
     )
   ) {
     console.log(
@@ -359,8 +332,7 @@ const main = async (): Promise<void> => {
     console.log(`\n❌ Found ${fails.length} failed links:`)
     for (const [index, fail] of fails.entries()) {
       const isExpected = expectedFails.some(
-        (expected) =>
-          expected[0] === fail.httpCode && expected[1] === fail.link,
+        (expected) => expected[0] === fail.httpCode && expected[1] === fail.link,
       )
       console.log(
         `  ${index + 1}. ${isExpected ? "" : "(UNEXPECTED)"} ${fail.link} ${fail.httpCode} ${fail.redirectUrl}`,

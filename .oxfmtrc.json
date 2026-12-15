@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "astro": {
+    "compressHTML": "html"
+  },
+  "sortPackageJson": true,
+  "sortImports": {
+    "internalPattern": [
+      "@assets/",
+      "@components/",
+      "@data/",
+      "@layouts/",
+      "@mocks/",
+      "@utils/",
+      "env"
+    ]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./src/layouts/global.css",
+    "functions": ["twMerge"]
+  },
+  "overrides": [
+    {
+      "files": ["*.astro"],
+      "options": {
+        "sortImports": false
+      }
+    }
+  ],
+  "ignorePatterns": ["pnpm-lock.yaml"]
+}

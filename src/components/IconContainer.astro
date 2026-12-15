@@ -16,10 +16,7 @@ const { name, tooltip } = Astro.props
         <slot />
       </div>
     </div>
-    <span
-      class="mt-1 text-center font-sans text-sm text-zinc-400"
-      set:html={name}
-    />
+    <span class="mt-1 text-center font-sans text-sm text-zinc-400" set:html={name} />
   </div>
   <span slot="content">{tooltip}</span>
 </TooltipInline>

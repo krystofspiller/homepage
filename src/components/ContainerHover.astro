@@ -3,10 +3,7 @@ const { href, target, ...props } = Astro.props
 const className =
   "cursor-pointer rounded-md border border-transparent p-2 transition hover:border-orange hover:bg-zinc-800 hover:text-orange"
 const calculatedTarget =
-  target ??
-  (href?.startsWith("https://") || href?.startsWith("mailto:")
-    ? "_blank"
-    : "_self")
+  target ?? (href?.startsWith("https://") || href?.startsWith("mailto:") ? "_blank" : "_self")
 ---
 
 {!href ? (

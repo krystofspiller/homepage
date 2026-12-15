@@ -19,19 +19,16 @@ describe("Link", () => {
   it.each([
     ["https://", "https://example.com"],
     ["mailto:", "mailto:email@example.com"],
-  ])(
-    "target can be overwritten to _self if href starts with %s",
-    async (_, href) => {
-      expect.assertions(1)
+  ])("target can be overwritten to _self if href starts with %s", async (_, href) => {
+    expect.assertions(1)
 
-      const container = await AstroContainer.create()
-      const result = await container.renderToString(Link, {
-        props: { href, target: "_self" },
-      })
+    const container = await AstroContainer.create()
+    const result = await container.renderToString(Link, {
+      props: { href, target: "_self" },
+    })
 
-      expect(result).toContain('target="_self"')
-    },
-  )
+    expect(result).toContain('target="_self"')
+  })
 
   it.each([["# (anchor)", "#anchor"]])(
     "has target _self if href starts with %s",

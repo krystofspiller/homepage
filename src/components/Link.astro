@@ -1,19 +1,10 @@
 ---
 import { twMerge } from "tailwind-merge"
 
-const {
-  as: Element = "a",
-  href,
-  target,
-  className = "",
-  excludeIcon = false,
-} = Astro.props
+const { as: Element = "a", href, target, className = "", excludeIcon = false } = Astro.props
 
 const calculatedTarget =
-  target ??
-  (href?.startsWith("https://") || href?.startsWith("mailto:")
-    ? "_blank"
-    : "_self")
+  target ?? (href?.startsWith("https://") || href?.startsWith("mailto:") ? "_blank" : "_self")
 ---
 
 <script>
@@ -23,8 +14,7 @@ const calculatedTarget =
   for (const anchor of anchors) {
     const { parentElement } = anchor
     if (parentElement) {
-      anchor.style.textDecorationColor =
-        getComputedStyle(parentElement)["color"]
+      anchor.style.textDecorationColor = getComputedStyle(parentElement)["color"]
     }
   }
 </script>
@@ -54,7 +44,7 @@ const calculatedTarget =
 <Element
   data-include-icon={!excludeIcon}
   class={twMerge(
-    "underline transition duration-0 hover:bg-linear-(--gradient-accent) hover:bg-clip-text hover:text-transparent hover:duration-150 group-hover:bg-linear-(--gradient-accent) group-hover:bg-clip-text group-hover:text-transparent group-hover:duration-150 focus:bg-linear-(--gradient-accent) focus:bg-clip-text focus:text-transparent focus:duration-150 group-focus:bg-linear-(--gradient-accent) group-focus:bg-clip-text group-focus:text-transparent group-focus:duration-150",
+    "underline transition duration-0 group-hover:bg-linear-(--gradient-accent) group-hover:bg-clip-text group-hover:text-transparent group-hover:duration-150 group-focus:bg-linear-(--gradient-accent) group-focus:bg-clip-text group-focus:text-transparent group-focus:duration-150 hover:bg-linear-(--gradient-accent) hover:bg-clip-text hover:text-transparent hover:duration-150 focus:bg-linear-(--gradient-accent) focus:bg-clip-text focus:text-transparent focus:duration-150",
     className,
   )}
   target={calculatedTarget}

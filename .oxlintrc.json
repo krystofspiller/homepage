@@ -1,15 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "import",
-    "node",
-    "oxc",
-    "promise",
-    "typescript",
-    "unicorn",
-    "vitest"
-  ],
+  "plugins": ["eslint", "import", "node", "oxc", "promise", "typescript", "unicorn", "vitest"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -28,10 +19,7 @@
     "eslint/max-lines": "off",
     "eslint/max-statements": "off",
     "eslint/no-continue": "off",
-    "eslint/no-duplicate-imports": [
-      "error",
-      { "allowSeparateTypeImports": true }
-    ],
+    "eslint/no-duplicate-imports": ["error", { "allowSeparateTypeImports": true }],
     "eslint/no-magic-numbers": "off",
     "eslint/no-param-reassign": "off",
     "eslint/no-shadow": "off",
@@ -71,10 +59,7 @@
     "promise/prefer-await-to-callbacks": "off",
     "require-unicode-regexp": "off",
     "typescript/prefer-readonly-parameter-types": "off",
-    "unicorn/filename-case": [
-      "error",
-      { "cases": { "kebabCase": true, "pascalCase": true } }
-    ],
+    "unicorn/filename-case": ["error", { "cases": { "kebabCase": true, "pascalCase": true } }],
     "unicorn/no-null": "off",
     "vitest/no-conditional-in-test": "off",
     "vitest/no-hooks": "off",
@@ -92,10 +77,5 @@
       }
     }
   ],
-  "ignorePatterns": [
-    "dist/**",
-    ".astro/**",
-    "playwright-report/**",
-    "test-results/**"
-  ]
+  "ignorePatterns": ["dist/**", ".astro/**", "playwright-report/**", "test-results/**"]
 }

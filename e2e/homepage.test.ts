@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+
 import { GREETING_MESSAGE } from "@utils/constants"
 
 test.beforeEach(async ({ page }) => {
@@ -77,9 +78,7 @@ test.describe("Easter eggs", () => {
 
     await expect(easterEgg).not.toBeVisible()
 
-    await page
-      .getByRole("img", { name: "Example Slack message of new app release" })
-      .click()
+    await page.getByRole("img", { name: "Example Slack message of new app release" }).click()
 
     await expect(easterEgg).toBeVisible()
   })
