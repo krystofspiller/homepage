@@ -35,6 +35,8 @@ jobs:
         run: pnpm format:ci
       - name: Knip
         run: pnpm knip
+        env:
+          ENV: test
 
   test:
     name: test
