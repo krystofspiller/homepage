@@ -16,9 +16,7 @@ const { title, subtitle, slug } = Astro.props as Props
     class="group gradient w-full cursor-pointer rounded-xl p-4 transition-all duration-1000 hover:shadow-[0_0_5px_0px_var(--color-neutral-700)]/50 hover:inset-shadow-[0_0_15px_-10px_var(--color-orange)]/50"
   >
     <div>
-      <Link as="span" className="text-2xl no-underline" href={`/blog/${slug}`}
-        >{title}</Link
-      >
+      <Link as="span" className="text-2xl no-underline" href={`/blog/${slug}`}>{title}</Link>
       <Paragraph className="mb-0 text-sm">{subtitle}</Paragraph>
     </div>
   </div>

@@ -10,9 +10,7 @@ import Spinner from "@components/Spinner.astro"
 
 import { YEARS_OF_EXPERIENCE } from "@utils/constants"
 
-const title = Astro.props.title
-  ? `${Astro.props.title} | Krystof Spiller`
-  : "Krystof Spiller"
+const title = Astro.props.title ? `${Astro.props.title} | Krystof Spiller` : "Krystof Spiller"
 
 const lookingForJob = false
 ---
@@ -21,37 +19,16 @@ const lookingForJob = false
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, minimum-scale=1"
-    />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="frame-src 'self' https://www.youtube.com https://open.spotify.com https://player.vimeo.com https://vimeo.com;"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
-      rel="preload"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
+      rel="stylesheet"
     />
     <link
-      rel="preload"
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
+      rel="stylesheet"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
-        rel="stylesheet"
-      />
-      <link
-        href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
     <title>{title}</title>
     <meta
       name="description"
@@ -60,7 +37,7 @@ const lookingForJob = false
     <ClientRouter />
   </head>
   <body
-    class="selection:bg-orange h-full min-h-screen bg-neutral-950 font-sans text-white selection:text-white"
+    class="h-full min-h-screen bg-neutral-950 font-sans text-white selection:bg-orange selection:text-white"
   >
     {lookingForJob ? <Banners /> : <Header lookingForJob={lookingForJob} />}
     <div
@@ -96,11 +73,7 @@ const lookingForJob = false
       const [, tooltipId] = button.id.split("tooltip-button-")
       const tooltip = document.querySelector(`#tooltip-content-${tooltipId}`)
       const arrow = document.querySelector(`#tooltip-arrow-${tooltipId}`)
-      if (
-        button &&
-        tooltip instanceof HTMLElement &&
-        arrow instanceof HTMLElement
-      ) {
+      if (button && tooltip instanceof HTMLElement && arrow instanceof HTMLElement) {
         initTooltip(button, tooltip, arrow)
       }
     }
@@ -163,6 +136,35 @@ const lookingForJob = false
     document.querySelector("#main-content")?.classList.toggle("pb-14", value)
     document.querySelector("#main-content")?.classList.toggle("pb-0", !value)
   })
+
+  const bindSeeMore = (): void => {
+    for (const root of document.querySelectorAll("[data-see-more]")) {
+      if (!(root instanceof HTMLElement) || root.dataset.seeMoreBound) {
+        continue
+      }
+      root.dataset.seeMoreBound = "true"
+      const collapsed = root.querySelector("[data-see-more-collapsed]")
+      const expanded = root.querySelector("[data-see-more-expanded]")
+      const toggle = root.querySelector("[data-see-more-toggle]")
+      const expand = (): void => {
+        if (!(collapsed instanceof HTMLElement) || !(expanded instanceof HTMLElement)) {
+          return
+        }
+        collapsed.hidden = true
+        expanded.hidden = false
+      }
+      toggle?.addEventListener("click", expand)
+      toggle?.addEventListener("keydown", (event) => {
+        if (event instanceof KeyboardEvent && event.key === "Enter") {
+          event.preventDefault()
+          expand()
+        }
+      })
+    }
+  }
+
+  bindSeeMore()
+  document.addEventListener("astro:page-load", bindSeeMore)
 </script>
 
 <style>

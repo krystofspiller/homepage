@@ -30,19 +30,10 @@ export const initTooltip = (
   let hideTimeout: ReturnType<typeof setTimeout> | null = null
 
   const update = async (): Promise<void> => {
-    const { x, y, placement, middlewareData } = await computePosition(
-      button,
-      tooltip,
-      {
-        placement: "top",
-        middleware: [
-          offset(5),
-          flip(),
-          shift({ padding: 8 }),
-          arrow({ element: arrowElement }),
-        ],
-      },
-    )
+    const { x, y, placement, middlewareData } = await computePosition(button, tooltip, {
+      placement: "top",
+      middleware: [offset(5), flip(), shift({ padding: 8 }), arrow({ element: arrowElement })],
+    })
 
     Object.assign(tooltip.style, {
       left: `${x}px`,

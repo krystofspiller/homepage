@@ -1,6 +1,8 @@
-import { YOUTUBE_VIDEO_ID_DEFAULT } from "./constants"
-import { env } from "env"
 import { z } from "zod"
+
+import { env } from "env"
+
+import { YOUTUBE_VIDEO_ID_DEFAULT } from "./constants"
 
 const youtubeContentDetails = z.object({
   videoId: z.string(),

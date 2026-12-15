@@ -33,8 +33,7 @@ import easterEggOIIA from "@assets/images/easter-egg-oiia.avif"
   import butterupModule from "butteruptoasts"
   import confetti from "canvas-confetti"
 
-  const butterup =
-    "default" in butterupModule ? butterupModule.default : butterupModule
+  const butterup = "default" in butterupModule ? butterupModule.default : butterupModule
   butterup.options.toastLife = 5000
 
   let confettiFired = false
@@ -47,10 +46,7 @@ import easterEggOIIA from "@assets/images/easter-egg-oiia.avif"
       }
     }
 
-    if (
-      value.length === Object.keys(EasterEggs.enum).length &&
-      !confettiFired
-    ) {
+    if (value.length === Object.keys(EasterEggs.enum).length && !confettiFired) {
       confettiFired = true
 
       butterup.toast({

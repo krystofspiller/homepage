@@ -2,16 +2,19 @@
 import Paragraph from "./Paragraph.astro"
 ---
 
-<Paragraph data-as="span" x-data="{ expanded: false }">
-  <span x-show="!expanded"><slot name="before-see-more" /></span>
-  <span
-    tabindex="0"
-    x-show="!expanded"
-    class="cursor-pointer underline decoration-zinc-400 transition duration-0 group-hover:bg-linear-(--gradient-accent) group-hover:bg-clip-text group-hover:text-transparent group-hover:duration-150 group-focus:bg-linear-(--gradient-accent) group-focus:bg-clip-text group-focus:text-transparent group-focus:duration-150 hover:bg-linear-(--gradient-accent) hover:bg-clip-text hover:text-transparent hover:duration-150 focus:bg-linear-(--gradient-accent) focus:bg-clip-text focus:text-transparent focus:duration-150"
-    @click="expanded = !expanded"
-    @keydown.enter="expanded = !expanded"
-    >See more...</span
-  >
-  <span x-show="!expanded"><slot name="after-see-more" /></span>
-  <span x-show="expanded"><slot /></span>
+<Paragraph data-as="span" data-see-more>
+  <span data-see-more-collapsed>
+    <slot name="before-see-more" />
+    <span
+      tabindex="0"
+      role="button"
+      data-see-more-toggle
+      class="cursor-pointer underline decoration-zinc-400 transition duration-0 group-hover:bg-linear-(--gradient-accent) group-hover:bg-clip-text group-hover:text-transparent group-hover:duration-150 group-focus:bg-linear-(--gradient-accent) group-focus:bg-clip-text group-focus:text-transparent group-focus:duration-150 hover:bg-linear-(--gradient-accent) hover:bg-clip-text hover:text-transparent hover:duration-150 focus:bg-linear-(--gradient-accent) focus:bg-clip-text focus:text-transparent focus:duration-150"
+      >See more...</span
+    >
+    <slot name="after-see-more" />
+  </span>
+  <span data-see-more-expanded hidden>
+    <slot />
+  </span>
 </Paragraph>

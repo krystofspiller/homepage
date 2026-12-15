@@ -6,13 +6,10 @@ const { delay } = Astro.props
 ---
 
 <div
-  class="hover-animation-pause animate-amazing-move absolute h-48 w-48 transition-all duration-500 hover:w-[50vw] hover:-translate-x-[25vw]"
+  class="hover-animation-pause absolute h-48 w-48 animate-amazing-move transition-all duration-500 hover:w-[50vw] hover:-translate-x-[25vw]"
   style={`animation-delay: ${delay}s;`}
 >
-  <div
-    class="hover-animation-pause animate-amazing-spin"
-    style={`animation-delay: ${delay}s;`}
-  >
+  <div class="hover-animation-pause animate-amazing-spin" style={`animation-delay: ${delay}s;`}>
     <Image
       class="relative w-full max-w-none invert hover:invert-0"
       width={2645}

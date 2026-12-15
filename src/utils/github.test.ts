@@ -1,8 +1,11 @@
+import type { promises as fs } from "node:fs"
+
+import { http, HttpResponse } from "msw"
+
+import { server } from "@mocks/node"
+
 import { getBlogPostVersionContent, getBlogPostVersions } from "./github"
 import type { GithubFileContent } from "./github"
-import type { promises as fs } from "node:fs"
-import { server } from "@mocks/node"
-import { http, HttpResponse } from "msw"
 
 // Mock filesystem to prevent caching
 vi.mock(import("node:fs"), async (importOriginal) => {
@@ -12,9 +15,7 @@ vi.mock(import("node:fs"), async (importOriginal) => {
     promises: {
       ...original.promises,
       mkdir: vi.fn<typeof fs.mkdir>(),
-      readFile: vi
-        .fn<typeof fs.readFile>()
-        .mockRejectedValue(new Error("File not found")),
+      readFile: vi.fn<typeof fs.readFile>().mockRejectedValue(new Error("File not found")),
       writeFile: vi.fn<typeof fs.writeFile>(),
       unlink: vi.fn<typeof fs.unlink>(),
     },
@@ -30,27 +31,25 @@ describe("GitHub API", () => {
     expect.assertions(3)
 
     server.use(
-      http.get(
-        "https://api.github.com/repos/krystofspiller/homepage/commits",
-        () =>
-          HttpResponse.json([
-            {
-              commit: {
-                author: {
-                  date: "2024-01-01T12:00:00Z",
-                },
+      http.get("https://api.github.com/repos/krystofspiller/homepage/commits", () =>
+        HttpResponse.json([
+          {
+            commit: {
+              author: {
+                date: "2024-01-01T12:00:00Z",
               },
-              sha: "abc123",
             },
-            {
-              commit: {
-                author: {
-                  date: "2024-01-01T10:00:00Z",
-                },
+            sha: "abc123",
+          },
+          {
+            commit: {
+              author: {
+                date: "2024-01-01T10:00:00Z",
               },
-              sha: "def456",
             },
-          ]),
+            sha: "def456",
+          },
+        ]),
       ),
     )
 
@@ -71,9 +70,8 @@ describe("GitHub API", () => {
     expect.assertions(1)
 
     server.use(
-      http.get(
-        "https://api.github.com/repos/krystofspiller/homepage/commits",
-        () => HttpResponse.json(null, { status: 404 }),
+      http.get("https://api.github.com/repos/krystofspiller/homepage/commits", () =>
+        HttpResponse.json(null, { status: 404 }),
       ),
     )
 
@@ -92,16 +90,12 @@ describe("GitHub API", () => {
     }
 
     server.use(
-      http.get(
-        "https://api.github.com/repos/krystofspiller/homepage/contents/*",
-        () => HttpResponse.json(mockContent),
+      http.get("https://api.github.com/repos/krystofspiller/homepage/contents/*", () =>
+        HttpResponse.json(mockContent),
       ),
     )
 
-    const content = await getBlogPostVersionContent(
-      "test-post",
-      mockContent.sha,
-    )
+    const content = await getBlogPostVersionContent("test-post", mockContent.sha)
 
     expect(content).toBe("---\ntitle: Test\n---\n\n# Hello World")
   })
