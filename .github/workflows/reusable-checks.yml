@@ -62,7 +62,7 @@ jobs:
   playwright:
     name: playwright
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read # Required to checkout repository
     steps:
@@ -75,7 +75,9 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - name: Install Playwright Browsers
-        run: pnpm exec playwright install chromium --only-shell
+        run: |
+          pnpm exec playwright install chromium --only-shell
+          pnpm exec playwright install --with-deps firefox webkit
       - name: Run Playwright tests
         run: pnpm exec playwright test
         env:

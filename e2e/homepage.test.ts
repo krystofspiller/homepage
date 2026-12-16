@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test"
 
-import { GREETING_MESSAGE } from "@utils/constants"
-
 test.beforeEach(async ({ page }) => {
   await page.goto("/")
 })
@@ -39,14 +37,18 @@ test("show large profile pic on hover", async ({ page }) => {
 test("no console errors or warnings", async ({ page }) => {
   const consoleMessages: string[] = []
   const ignoredMessages = [
-    "warning: [Cloudflare Turnstile] Turnstile has already been rendered in this container.",
+    "[Cloudflare Turnstile] Turnstile has already been rendered in this container.",
     "status of 401",
-    "warning: Unrecognized feature: 'web-share'.",
-    `log: ${GREETING_MESSAGE.join(" ")}`,
+    "Unrecognized feature: 'web-share'.",
+    // Firefox: allow= features on embeds that Gecko does not recognize
+    "Permissions Policy: Skipping unsupported feature",
+    // Third-party Vimeo player noise (Firefox/WebKit)
+    "vimeo",
+    "window.styleMedia is a deprecated draft version of window.matchMedia",
   ]
 
   page.on("console", (msg) => {
-    if (msg.type() === "debug") {
+    if (msg.type() !== "error" && msg.type() !== "warning") {
       return
     }
 
