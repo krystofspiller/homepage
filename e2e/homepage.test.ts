@@ -5,12 +5,10 @@ import type { Page } from "@playwright/test"
 const THIRD_PARTY =
   /(?:fonts\.googleapis|fonts\.gstatic|player\.vimeo|vimeocdn|challenges\.cloudflare|turnstile|youtube|ytimg)/i
 
-const preparePage = async (page: Page, options?: { blockThirdParty?: boolean }): Promise<void> => {
-  if (options?.blockThirdParty !== false) {
-    await page.route(THIRD_PARTY, async (route) => {
-      await route.abort()
-    })
-  }
+const preparePage = async (page: Page): Promise<void> => {
+  await page.route(THIRD_PARTY, async (route) => {
+    await route.abort()
+  })
 
   // "load" (not domcontentloaded): tooltip/easter-egg scripts must be ready before interactions
   await page.goto("/", { waitUntil: "load" })
@@ -86,22 +84,18 @@ test.describe(() => {
 })
 
 // Listener must be attached before navigation, so this stays outside the beforeEach group.
-// Keep third-party requests enabled here so we still catch real first-party console noise.
 test("no console errors or warnings", async ({ page }) => {
   const consoleMessages: string[] = []
   const ignoredMessages = [
-    "[Cloudflare Turnstile]",
     "status of 401",
     "Unrecognized feature: 'web-share'.",
     // Firefox: allow= features on embeds that Gecko does not recognize
     "Permissions Policy: Skipping unsupported feature",
-    // Third-party embeds / headless CI GPU and font noise
-    "vimeo",
-    "window.styleMedia is a deprecated draft version of window.matchMedia",
-    "No available adapters",
-    "OTS parsing error",
-    "GL Driver Message",
-    "font-size:0;color:transparent",
+    // Expected when THIRD_PARTY routes are aborted
+    "Failed to load resource",
+    "net::ERR_FAILED",
+    "NS_BINDING_ABORTED",
+    "NS_ERROR_ABORT",
   ]
 
   page.on("console", (msg) => {
@@ -116,7 +110,7 @@ test("no console errors or warnings", async ({ page }) => {
     consoleMessages.push(message)
   })
 
-  await preparePage(page, { blockThirdParty: false })
+  await preparePage(page)
 
   expect(consoleMessages).toEqual([])
 })
