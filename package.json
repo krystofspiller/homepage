@@ -7,6 +7,7 @@
     "test": "vitest",
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
+    "test:playwright:update-snapshots": "docker run --rm --platform linux/amd64 -v \"$PWD:/work\" -w /work -e ENV=test -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache mcr.microsoft.com/playwright:v1.65.2-noble bash -lc 'npm install -g pnpm@$(jq -er .pnpm .github/ci-tools.json) >/dev/null && pnpm install --frozen-lockfile && pnpm exec playwright test e2e/visual.test.ts --update-snapshots'",
     "format": "oxfmt",
     "format:ci": "oxfmt --check",
     "lint": "oxlint --type-aware --fix",
