@@ -1,52 +1,105 @@
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
-import { GREETING_MESSAGE } from "@utils/constants"
+/** Third-party hosts that inflate load time and create engine-specific console noise. */
+const THIRD_PARTY =
+  /(?:fonts\.googleapis|fonts\.gstatic|player\.vimeo|vimeocdn|challenges\.cloudflare|turnstile|youtube|ytimg)/i
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/")
+const preparePage = async (page: Page): Promise<void> => {
+  await page.route(THIRD_PARTY, async (route) => {
+    await route.abort()
+  })
+
+  // "load" (not domcontentloaded): tooltip/easter-egg scripts must be ready before interactions
+  await page.goto("/", { waitUntil: "load" })
+}
+
+test.describe(() => {
+  test.beforeEach(async ({ page }) => {
+    await preparePage(page)
+  })
+
+  test("has title", async ({ page }) => {
+    await expect(page).toHaveTitle(/Krystof Spiller/)
+  })
+
+  test("see more reveals more content", async ({ page }) => {
+    const text = page.getByText(
+      "These integrations periodically check for updates from terminals, match their schedules with Portchain's data and synchronize between the two.",
+    )
+
+    await expect(text).not.toBeVisible()
+
+    await page
+      .getByRole("paragraph")
+      .filter({ hasText: "I've integrated Portchain's" })
+      .getByText("See more...")
+      .click()
+
+    await expect(text).toBeVisible()
+  })
+
+  test("show large profile pic on hover", async ({ page }) => {
+    const link = page.getByRole("link", { name: "Krystof's profile" })
+
+    await expect(link).not.toBeVisible()
+
+    await page.getByRole("img", { name: "Krystof's profile" }).hover()
+
+    await expect(link).toBeVisible()
+  })
+
+  test.describe("Easter eggs", () => {
+    test.skip("clicking North America triggers easter egg", async ({ page }) => {
+      const easterEgg = page.getByRole("img", { name: "Easter egg #1" })
+
+      await expect(easterEgg).not.toBeVisible()
+
+      await page.getByText("North America").click()
+
+      await expect(easterEgg).toBeVisible()
+    })
+
+    test("clicking Trampoline image triggers easter egg", async ({ page }) => {
+      const easterEgg = page.getByRole("img", { name: "Easter egg #2" })
+
+      await expect(easterEgg).not.toBeVisible()
+
+      await page.getByRole("img", { name: "Example Slack message of new app release" }).click()
+
+      await expect(easterEgg).toBeVisible()
+    })
+
+    test("clicking cat in Education triggers easter egg", async ({ page }) => {
+      const easterEgg = page.getByRole("img", { name: "Easter egg #3" })
+
+      await expect(easterEgg).not.toBeVisible()
+
+      const heading = page.getByRole("heading", { name: "Edu cation" })
+      await heading.getByText("cat").click()
+
+      await expect(easterEgg).toBeVisible()
+    })
+  })
 })
 
-test("has title", async ({ page }) => {
-  await expect(page).toHaveTitle(/Krystof Spiller/)
-})
-
-test("see more reveals more content", async ({ page }) => {
-  const text = page.getByText(
-    "These integrations periodically check for updates from terminals, match their schedules with Portchain's data and synchronize between the two.",
-  )
-
-  await expect(text).not.toBeVisible()
-
-  await page
-    .getByRole("paragraph")
-    .filter({ hasText: "I've integrated Portchain's" })
-    .getByText("See more...")
-    .click()
-
-  await expect(text).toBeVisible()
-})
-
-test("show large profile pic on hover", async ({ page }) => {
-  const link = page.getByRole("link", { name: "Krystof's profile" })
-
-  await expect(link).not.toBeVisible()
-
-  await page.getByRole("img", { name: "Krystof's profile" }).hover()
-
-  await expect(link).toBeVisible()
-})
-
+// Listener must be attached before navigation, so this stays outside the beforeEach group.
 test("no console errors or warnings", async ({ page }) => {
   const consoleMessages: string[] = []
   const ignoredMessages = [
-    "warning: [Cloudflare Turnstile] Turnstile has already been rendered in this container.",
     "status of 401",
-    "warning: Unrecognized feature: 'web-share'.",
-    `log: ${GREETING_MESSAGE.join(" ")}`,
+    "Unrecognized feature: 'web-share'.",
+    // Firefox: allow= features on embeds that Gecko does not recognize
+    "Permissions Policy: Skipping unsupported feature",
+    // Expected when THIRD_PARTY routes are aborted
+    "Failed to load resource",
+    "net::ERR_FAILED",
+    "NS_BINDING_ABORTED",
+    "NS_ERROR_ABORT",
   ]
 
   page.on("console", (msg) => {
-    if (msg.type() === "debug") {
+    if (msg.type() !== "error" && msg.type() !== "warning") {
       return
     }
 
@@ -57,40 +110,7 @@ test("no console errors or warnings", async ({ page }) => {
     consoleMessages.push(message)
   })
 
-  await page.goto("/")
+  await preparePage(page)
 
   expect(consoleMessages).toEqual([])
-})
-
-test.describe("Easter eggs", () => {
-  test.skip("clicking North America triggers easter egg", async ({ page }) => {
-    const easterEgg = page.getByRole("img", { name: "Easter egg #1" })
-
-    await expect(easterEgg).not.toBeVisible()
-
-    await page.getByText("North America").click()
-
-    await expect(easterEgg).toBeVisible()
-  })
-
-  test("clicking Trampoline image triggers easter egg", async ({ page }) => {
-    const easterEgg = page.getByRole("img", { name: "Easter egg #2" })
-
-    await expect(easterEgg).not.toBeVisible()
-
-    await page.getByRole("img", { name: "Example Slack message of new app release" }).click()
-
-    await expect(easterEgg).toBeVisible()
-  })
-
-  test("clicking cat in Education triggers easter egg", async ({ page }) => {
-    const easterEgg = page.getByRole("img", { name: "Easter egg #3" })
-
-    await expect(easterEgg).not.toBeVisible()
-
-    const heading = page.getByRole("heading", { name: "Edu cation" })
-    await heading.getByText("cat").click()
-
-    await expect(easterEgg).toBeVisible()
-  })
 })
