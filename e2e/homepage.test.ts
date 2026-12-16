@@ -1,18 +1,6 @@
 import { expect, test } from "@playwright/test"
-import type { Page } from "@playwright/test"
 
-/** Third-party hosts that inflate load time and create engine-specific console noise. */
-const THIRD_PARTY =
-  /(?:fonts\.googleapis|fonts\.gstatic|player\.vimeo|vimeocdn|challenges\.cloudflare|turnstile|youtube|ytimg)/i
-
-const preparePage = async (page: Page): Promise<void> => {
-  await page.route(THIRD_PARTY, async (route) => {
-    await route.abort()
-  })
-
-  // "load" (not domcontentloaded): tooltip/easter-egg scripts must be ready before interactions
-  await page.goto("/", { waitUntil: "load" })
-}
+import { preparePage } from "./helpers"
 
 test.describe(() => {
   test.beforeEach(async ({ page }) => {
