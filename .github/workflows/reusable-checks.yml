@@ -60,13 +60,9 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.youtube_api_key }}
 
   playwright:
-    name: playwright (${{ matrix.project }})
+    name: playwright
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [chromium, firefox, webkit]
+    timeout-minutes: 15
     permissions:
       contents: read # Required to checkout repository
     steps:
@@ -78,20 +74,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - name: Install Playwright browser
+      - name: Install Playwright Browsers
         run: |
-          case "${{ matrix.project }}" in
-            chromium) pnpm exec playwright install chromium --only-shell ;;
-            firefox) pnpm exec playwright install --with-deps firefox ;;
-            webkit) pnpm exec playwright install --with-deps webkit ;;
-          esac
+          pnpm exec playwright install chromium --only-shell
+          pnpm exec playwright install --with-deps firefox webkit
       - name: Run Playwright tests
-        run: pnpm exec playwright test --project=${{ matrix.project }}
+        run: pnpm exec playwright test
         env:
           ENV: ci
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report
           path: playwright-report/
           retention-days: 30

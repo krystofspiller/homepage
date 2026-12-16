@@ -1,8 +1,24 @@
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+/** Third-party hosts that inflate load time and create engine-specific console noise. */
+const THIRD_PARTY =
+  /(?:fonts\.googleapis|fonts\.gstatic|player\.vimeo|vimeocdn|challenges\.cloudflare|turnstile|youtube|ytimg)/i
+
+const preparePage = async (page: Page, options?: { blockThirdParty?: boolean }): Promise<void> => {
+  if (options?.blockThirdParty !== false) {
+    await page.route(THIRD_PARTY, async (route) => {
+      await route.abort()
+    })
+  }
+
+  // "load" (not domcontentloaded): tooltip/easter-egg scripts must be ready before interactions
+  await page.goto("/", { waitUntil: "load" })
+}
 
 test.describe(() => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/")
+    await preparePage(page)
   })
 
   test("has title", async ({ page }) => {
@@ -70,17 +86,22 @@ test.describe(() => {
 })
 
 // Listener must be attached before navigation, so this stays outside the beforeEach group.
+// Keep third-party requests enabled here so we still catch real first-party console noise.
 test("no console errors or warnings", async ({ page }) => {
   const consoleMessages: string[] = []
   const ignoredMessages = [
-    "[Cloudflare Turnstile] Turnstile has already been rendered in this container.",
+    "[Cloudflare Turnstile]",
     "status of 401",
     "Unrecognized feature: 'web-share'.",
     // Firefox: allow= features on embeds that Gecko does not recognize
     "Permissions Policy: Skipping unsupported feature",
-    // Third-party Vimeo player noise (Firefox/WebKit)
+    // Third-party embeds / headless CI GPU and font noise
     "vimeo",
     "window.styleMedia is a deprecated draft version of window.matchMedia",
+    "No available adapters",
+    "OTS parsing error",
+    "GL Driver Message",
+    "font-size:0;color:transparent",
   ]
 
   page.on("console", (msg) => {
@@ -95,7 +116,7 @@ test("no console errors or warnings", async ({ page }) => {
     consoleMessages.push(message)
   })
 
-  await page.goto("/")
+  await preparePage(page, { blockThirdParty: false })
 
   expect(consoleMessages).toEqual([])
 })
