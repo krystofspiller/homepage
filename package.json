@@ -18,10 +18,10 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/mdx": "^8.2.0",
     "@floating-ui/dom": "^1.8.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "butteruptoasts": "^2.0.1",
     "canvas-confetti": "^1.9.4",
     "gsap": "^3.15.1",
