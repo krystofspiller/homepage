@@ -32,20 +32,20 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@t3-oss/env-core": "^0.13.11",
     "@types/canvas-confetti": "^1.9.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "26.6.12",
     "dotenv": "^18.0.10",
-    "jsdom": "^31.0.1",
-    "knip": "^6.54.0",
+    "jsdom": "^31.3.0",
+    "knip": "^6.56.2",
     "linkedom": "^0.18.15",
-    "msw": "^3.0.10",
+    "msw": "^3.0.11",
     "oxfmt": "^0.83.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "tsx": "^4.23.15",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   },
   "engines": {
