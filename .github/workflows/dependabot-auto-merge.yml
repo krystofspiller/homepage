@@ -31,7 +31,7 @@ jobs:
       pull-requests: write # Required to label, comment on, and enable auto-merge on PRs
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.24.0
+        uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
 
